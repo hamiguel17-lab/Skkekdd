@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gordo Bank | Private</title>
+    <style>
+        :root { --orange: #ff7a00; --dark: #000; --text: #fff; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--dark); color: var(--text); }
+        .screen { display: none; min-height: 100vh; flex-direction: column; padding: 20px; box-sizing: border-box; }
+        .screen.active { display: flex; }
+        
+        input { width: 100%; padding: 15px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: white; margin-bottom: 15px; outline: none; }
+        .btn-orange { width: 100%; padding: 18px; background: var(--orange); border: none; border-radius: 10px; font-weight: 900; cursor: pointer; color: white; text-transform: uppercase; }
+        
+        .header-main { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+        .brand { font-weight: 900; font-size: 1.8rem; letter-spacing: -1px; color: var(--text); }
+        .balance-card { background: #111; padding: 30px; border-radius: 20px; border: 1px solid #222; margin: 20px 0; }
+        .ver-extrato { color: var(--orange); font-weight: bold; cursor: pointer; margin-top: 10px; display: inline-block; font-size: 0.9rem; }
+
+        .extrato-item { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #111; }
+        .ext-info b { display: block; font-size: 0.9rem; }
+        .ext-info span { font-size: 0.75rem; color: #777; }
+
+        #receiptScreen { background: white; color: black; padding: 25px; }
+        .rec-header { display: flex; align-items: center; margin-bottom: 30px; }
+        .rec-back { font-size: 1.8rem; color: var(--orange); cursor: pointer; margin-right: 20px; }
+        .rec-logo { width: 50px; height: 50px; background: #fff5eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: var(--orange); font-size: 1.5rem; }
+        .rec-val { font-size: 3rem; font-weight: 800; text-align: center; margin: 30px 0; }
+        .rec-sect h3 { font-size: 1.1rem; margin-bottom: 15px; font-weight: bold; }
+        .rec-line { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem; }
+        .rec-label { color: #666; }
+        .rec-edit { font-weight: bold; outline: none; border-bottom: 1px dashed #ccc; text-align: right; min-width: 50px; }
+        .rec-id { font-family: monospace; font-size: 0.8rem; font-weight: bold; word-break: break-all; margin-top: 5px; outline: none; border-bottom: 1px dashed #ccc; display: block; }
+
+        .admin-row { background: #111; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--orange); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div id="login" class="screen active">
+        <h1 class="brand" style="text-align:center; margin-top:80px; font-size:3rem;">Gordo Bank</h1>
+        <input type="text" id="lCpf" placeholder="CPF" oninput="mCPF(this)" maxlength="14" style="margin-top:40px;">
+        <input type="password" id="lPass" placeholder="Senha" maxlength="4">
+        <button class="btn-orange" onclick="doLogin()">Entrar</button>
+        <p onclick="show('reg')" style="text-align:center; color:#555; cursor:pointer; margin-top:20px;">Criar nova conta</p>
+    </div>
+
+    <div id="reg" class="screen">
+        <h2 style="color:var(--text)">Cadastro Private</h2>
+        <input type="text" id="rNome" placeholder="Nome Completo">
+        <input type="text" id="rCpf" placeholder="CPF" oninput="mCPF(this)" maxlength="14">
+        <input type="text" id="rCep" placeholder="CEP" oninput="mCEP(this)" maxlength="9">
+        <input type="text" id="rCard" placeholder="Número do Cartão" oninput="mCard(this)" maxlength="19">
+        <div style="display:flex; gap:10px;">
+            <input type="text" id="rVal" placeholder="MM/AA" oninput="mVal(this)" maxlength="5">
+            <input type="text" id="rCvv" placeholder="CVV" maxlength="3">
+        </div>
+        <input type="password" id="rPass" placeholder="Senha 4 dígitos" maxlength="4">
+        <button class="btn-orange" onclick="register()">Criar Conta</button>
+        <button onclick="show('login')" style="background:none; border:none; color:white; margin-top:10px;">Voltar</button>
+    </div>
+
+    <div id="dash" class="screen">
+        <div class="header-main">
+            <span class="brand">Gordo Bank</span>
+            <span onclick="location.reload()" style="font-size: 0.9rem; opacity: 0.7;">Sair</span>
+        </div>
+        <div class="balance-card">
+            <div style="color:#777; font-size: 0.85rem;">Saldo total</div>
+            <div style="font-size:2.2rem; font-weight:bold; margin:10px 0;">R$ <span id="dSaldo">0,00</span></div>
+            <div class="ver-extrato" onclick="show('viewExtrato')">Ver extrato completo</div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <button class="btn-orange" onclick="show('pix')">Pix</button>
+            <button class="btn-orange" onclick="show('loan')">Crédito</button>
+        </div>
+        
+        <div id="admArea" style="display:none; margin-top:30px; border-top:1px solid #333; padding-top:20px;">
+            <h3 style="color:var(--orange)">PAINEL ADMINISTRATIVO</h3>
+            <button onclick="zeroAll()" style="background:#cc0000; color:white; border:none; padding:10px; width:100%; border-radius:5px; margin-bottom:15px; font-weight:bold;">ZERAR TODOS OS SALDOS</button>
+            <div id="admList"></div>
+        </div>
+    </div>
+
+    <div id="viewExtrato" class="screen">
+        <div style="display:flex; align-items:center; margin-bottom:20px;">
+            <span onclick="show('dash')" style="font-size:1.5rem; color:var(--orange); cursor:pointer;">←</span>
+            <h2 style="margin-left:20px;">Meu Extrato</h2>
+        </div>
+        <div id="fullExtrato"></div>
+    </div>
+
+    <div id="pix" class="screen">
+        <h2 style="color:var(--orange)">Enviar Pix</h2>
+        <input type="text" id="pKey" placeholder="Nome do favorecido">
+        <input type="number" id="pVal" placeholder="Valor R$">
+        <button class="btn-orange" onclick="sendPix()">Confirmar Pagamento</button>
+        <button onclick="show('dash')" style="background:none; border:none; color:white; margin-top:20px;">Cancelar</button>
+    </div>
+
+    <div id="receiptScreen" class="screen">
+        <div class="rec-header">
+            <span class="rec-back" onclick="show('dash')">←</span>
+            <span style="font-weight:bold; font-size:1.1rem; width:100%; text-align:center;">Pix enviado</span>
+        </div>
+        <div class="rec-logo">💠</div>
+        <div class="rec-val" id="recV">R$ 0,00</div>
+
+        <div class="rec-sect">
+            <h3>Sobre a transação</h3>
+            <div class="rec-line"><span class="rec-label">Data de transação</span><div class="rec-edit" contenteditable="true" id="recData">Data</div></div>
+            <div class="rec-line"><span class="rec-label">Horário</span><div class="rec-edit" contenteditable="true" id="recHora">Hora</div></div>
+            <div class="rec-label">Id de transação</div>
+            <div class="rec-id" contenteditable="true">E00422918839202616oEbRvR2Wa</div>
+        </div>
+
+        <div class="rec-sect">
+            <h3>Quem recebeu</h3>
+            <div class="rec-line"><span class="rec-label">Nome</span><div class="rec-edit" contenteditable="true" id="recNome">Nome</div></div>
+            <div class="rec-line"><span class="rec-label">CPF/CNPJ</span><div class="rec-edit" contenteditable="true">***.***.***-**</div></div>
+            <div class="rec-line"><span class="rec-label">Instituição</span><div class="rec-edit" contenteditable="true">INSTITUIÇÃO FINANCEIRA</div></div>
+        </div>
+    </div>
+
+    <div id="loan" class="screen">
+        <h2 style="color:var(--orange)">Solicitar Crédito</h2>
+        <input type="number" id="loanVal" placeholder="Valor desejado">
+        <button class="btn-orange" onclick="takeLoan()">Solicitar</button>
+        <button onclick="show('dash')" style="background:none; border:none; color:white; margin-top:20px;">Voltar</button>
+    </div>
+
+    <script>
+        function mCPF(i){ i.value = i.value.replace(/\D/g,"").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4"); }
+        function mCEP(i){ i.value = i.value.replace(/\D/g,"").replace(/(\d{5})(\d{3})/, "$1-$2"); }
+        function mCard(i){ i.value = i.value.replace(/\D/g,"").replace(/(\d{4})(\d{4})(\d{4})(\d{4})/, "$1 $2 $3 $4"); }
+        function mVal(i){ i.value = i.value.replace(/\D/g,"").replace(/(\d{2})(\d{2})/, "$1/$2"); }
+
+        let db = JSON.parse(localStorage.getItem('g_db')) || [];
+        
+        // --- CONTA AUTOMÁTICA SOLICITADA ---
+        const autoUserCpf = "111.111.111-11";
+        if(!db.find(u => u.cpf === autoUserCpf)) {
+            db.push({
+                id: 1111111111111,
+                nome: "USUÁRIO ESPECIAL",
+                cpf: autoUserCpf,
+                card: "0000 0000 0000 0000",
+                val: "12/30",
+                cvv: "111",
+                pass: "1111",
+                saldo: 50000,
+                status: 'ativo',
+                extrato: [{t: "Saldo Inicial", v: 50000, d: new Date().toLocaleString()}]
+            });
+            localStorage.setItem('g_db', JSON.stringify(db));
+        }
+        // -----------------------------------
+
+        let user = null;
+
+        function show(id){
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'dash' || id === 'viewExtrato') up();
+        }
+
+        function register(){
+            const u = {
+                id: Date.now(), nome: document.getElementById('rNome').value, 
+                cpf: document.getElementById('rCpf').value, card: document.getElementById('rCard').value,
+                val: document.getElementById('rVal').value, cvv: document.getElementById('rCvv').value,
+                pass: document.getElementById('rPass').value, saldo: 0, status: 'ativo', extrato: []
+            };
+            if(!u.pass || !u.cpf) return alert("Preencha os campos!");
+            db.push(u); 
+            save(); 
+            alert("Conta criada com sucesso!"); 
+            show('login');
+        }
+
+        function doLogin(){
+            const c = document.getElementById('lCpf').value, p = document.getElementById('lPass').value;
+            if(c === "123.123.123-12" && p === "1102"){
+                user = { isAdmin: true };
+                document.getElementById('admArea').style.display = "block";
+                renderAdm(); show('dash'); return;
+            }
+            const found = db.find(u => u.cpf === c && u.pass === p);
+            if(!found) return alert("Dados incorretos.");
+            user = found; 
+            document.getElementById('admArea').style.display = "none"; 
+            show('dash');
+        }
+
+        function up(){
+            const s = user.isAdmin ? 0 : user.saldo;
+            document.getElementById('dSaldo').innerText = s.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            if(!user.isAdmin){
+                document.getElementById('fullExtrato').innerHTML = user.extrato.map(i => `
+                    <div class="extrato-item">
+                        <div class="ext-info"><b>${i.t}</b><span>${i.d}</span></div>
+                        <div class="ext-val" style="color:${i.v < 0 ? 'red' : '#2ecc71'}">R$ ${Math.abs(i.v).toFixed(2)}</div>
+                    </div>
+                `).reverse().join('');
+            }
+        }
+
+        function sendPix(){
+            const v = parseFloat(document.getElementById('pVal').value), k = document.getElementById('pKey').value;
+            if(!v || v > user.saldo) return alert("Saldo insuficiente");
+            user.saldo -= v;
+            user.extrato.push({t: `Pix para ${k}`, v: -v, d: new Date().toLocaleString()});
+            
+            document.getElementById('recV').innerText = "R$ " + v.toFixed(2).replace('.',',');
+            document.getElementById('recNome').innerText = k.toUpperCase();
+            document.getElementById('recData').innerText = new Date().toLocaleDateString();
+            document.getElementById('recHora').innerText = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            
+            save(); show('receiptScreen');
+        }
+
+        function takeLoan(){
+            const v = parseFloat(document.getElementById('loanVal').value);
+            if(!v) return;
+            user.saldo += v;
+            user.extrato.push({t: "Empréstimo Private", v: v, d: new Date().toLocaleString()});
+            save(); alert("Saldo liberado!"); show('dash');
+        }
+
+        function zeroAll(){
+            if(confirm("Deseja zerar todas as contas?")){ db = db.map(u => ({...u, saldo: 0})); save(); renderAdm(); }
+        }
+
+        function renderAdm(){
+            document.getElementById('admList').innerHTML = db.map(u => `
+                <div class="admin-row">
+                    <b>CLIENTE:</b> ${u.nome.toUpperCase()}<br>
+                    <b>CPF:</b> ${u.cpf} | <b>SENHA:</b> <b style="color:var(--orange)">${u.pass}</b><br>
+                    <b>SALDO:</b> R$ ${u.saldo.toFixed(2)}<br>
+                    <div style="margin-top:10px; display:flex; gap:5px;">
+                        ${u.status==='pendente'?`<button onclick="aprov(${u.id})">APROVAR</button>`:''}
+                        <button onclick="editS(${u.id},'add')">+ SALDO</button>
+                        <button onclick="editS(${u.id},'rem')">- SALDO</button>
+                        <button onclick="del(${u.id})" style="background:red; color:white;">BANIR</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function aprov(id){ db=db.map(u=>u.id===id?{...u,status:'ativo'}:u); save(); renderAdm(); }
+        function del(id){ db=db.filter(u=>u.id!==id); save(); renderAdm(); }
+        function editS(id, t){
+            const v = parseFloat(prompt("Valor:")); if(!v) return;
+            db = db.map(u => {
+                if(u.id === id){
+                    if(t === 'add') u.saldo += v;
+                    else u.saldo -= v;
+                }
+                return u;
+            });
+            save(); renderAdm();
+        }
+
+        function save(){
+            localStorage.setItem('g_db', JSON.stringify(db));
+            if(user && !user.isAdmin){
+                const idx = db.findIndex(u => u.id === user.id);
+                if(idx !== -1) db[idx] = user;
+                localStorage.setItem('g_db', JSON.stringify(db));
+            }
+        }
+    </script>
+</body>
+</html>
